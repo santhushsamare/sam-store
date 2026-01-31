@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Product Admin</h1>
+            <p>Add new items to your inventory</p>
+        </header>
+
+        <div class="form-container">
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="pName" placeholder="Ex: Sony Headphones" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Price (LKR)</label>
+                    <input type="number" id="pPrice" placeholder="Ex: 5000" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="url" id="pImage" placeholder="https://example.com/image.jpg" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="pDesc" rows="4" placeholder="Enter product details..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn">Add Product</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { db, ref, push } from './firebase-config.js';
+
+        const form = document.getElementById('addProductForm');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('pName').value;
+            const price = document.getElementById('pPrice').value;
+            const image = document.getElementById('pImage').value;
+            const desc = document.getElementById('pDesc').value;
+
+            // Save to Firebase
+            push(ref(db, 'products'), {
+                name: name,
+                price: price,
+                image: image,
+                description: desc
+            })
+            .then(() => {
+                alert("Product Added Successfully!");
+                form.reset();
+            })
+            .catch((error) => {
+                alert("Error: " + error.message);
+            });
+        });
+    </script>
+</body>
+</html>

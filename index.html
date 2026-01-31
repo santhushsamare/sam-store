@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sana Store</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sana Collection</h1>
+            <p>Discover our exclusive products</p>
+            <a href="admin.html" style="font-size: 0.8rem; color: #aaa;">Admin Login</a>
+        </header>
+
+        <div id="products-container" class="product-grid">
+            <div class="loading">Loading products...</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { db, ref, onValue } from './firebase-config.js';
+
+        const productContainer = document.getElementById('products-container');
+
+        // Listen for real-time updates
+        const starCountRef = ref(db, 'products');
+        onValue(starCountRef, (snapshot) => {
+            const data = snapshot.val();
+            productContainer.innerHTML = ""; // Clear existing content
+
+            if (data) {
+                // Loop through object keys
+                Object.values(data).forEach(product => {
+                    // Create HTML structure for each card
+                    const card = `
+                        <div class="product-card">
+                            <div class="image-container">
+                                <img src="${product.image}" alt="${product.name}" class="product-img" onerror="this.src='https://via.placeholder.com/300?text=No+Image'">
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-title">${product.name}</h3>
+                                <div class="product-price">Rs. ${parseFloat(product.price).toLocaleString()}</div>
+                                <p class="product-desc">${product.description}</p>
+                                <a href="#" class="buy-btn">Buy Now</a>
+                            </div>
+                        </div>
+                    `;
+                    productContainer.innerHTML += card;
+                });
+            } else {
+                productContainer.innerHTML = '<div class="loading">No products found yet.</div>';
+            }
+        });
+    </script>
+</body>
+</html>
